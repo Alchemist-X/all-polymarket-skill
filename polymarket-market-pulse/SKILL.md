@@ -44,9 +44,8 @@ Note: The script already auto-filters the following junk markets — no manual h
 - Markets with high 24h volume — signals active interest and information flow
 - Markets on topics where web search can yield strong evidence
 
-**Longshot Bias Scan (Important):**
-Each analysis must specifically select 3-5 markets with Yes price < 20% and liquidity > $50k as "No scan" candidates.
-The Yes side in these markets is likely overpriced — the No side is the most common source of systematic edge.
+**Tail Mispricing Scan:**
+Include qualifying tail markets (Yes < 20% or Yes > 80%, liquidity > $50k) among the candidates — tails are where retail bias most often leaves mispricing. Treat the bias as a hypothesis to TEST with event-specific evidence, in either direction (an overpriced cheap tail is a No candidate; an underpriced deep favorite is a Yes candidate). There is no quota: if the evidence does not confirm the mispricing, a tail market is just an efficiently priced market.
 
 **Multi-Outcome Markets (Top-N Mispricing Scan):**
 Some markets have more than 2 outcomes (e.g., elections, tournament winners). **Do not skip these markets.** Multi-outcome markets often have the deepest liquidity and most participants, but because the number of outcomes is high, individual outcomes tend to be less efficiently priced.
@@ -79,17 +78,21 @@ For each candidate that passed screening (~10 markets), you must retrieve the fu
 **Why this step is mandatory:** The "Additional context" on market pages frequently contains quantitative thresholds and data source definitions added after market creation. These directly determine resolution outcomes. Relying solely on the API description (truncated to ~500 characters) leads to serious misestimation.
 
 **Information sourcing (A1):**
-- Run 2-3 targeted web searches per market
-- Record every source URL and key finding
+- Run 3-5 targeted web searches per market, including one DISCONFIRMATION search framed to falsify your current lean
+- Record every source URL, its publication date, and key finding; same-origin echoes count as ONE piece of evidence
 - Prioritize: official data > authoritative media > expert analysis > social sentiment
+- If searches yield only navigational pages with no dated facts, say so — an evidence-starved market gets "insufficient evidence, no trade", not a manufactured edge
 
 **Reasoning (A2):**
-- Start with a base rate (historical frequency or market price as prior)
-- Update with each piece of evidence (strong: 10-20% shift, moderate: 5-10%, weak: 1-5%)
+- Start with a base rate (historical frequency of a NAMED reference class; market price as prior only when no reference class exists)
+- Update with each INDEPENDENT piece of evidence (strong: 10-20% shift, moderate: 5-10%, weak: 1-5%); everything downstream of one underlying fact moves the estimate at most ±20% in total
 - Assign confidence: High / Medium / Low
-- **Longshot calibration**: For events with market price < 20%, default to assuming the market overestimates the Yes probability.
-  Start from historical base rates, not from market price. Ask yourself: "How often do similar events
-  actually occur within the given time window?" Usually far less often than the market implies.
+- **Tail calibration**: for market price < 20%, longshot overpricing is a hypothesis to TEST, not a default conclusion.
+  Start from the historical base rate of the reference class and ask: "How often do similar events actually occur
+  within the given time window?" If the base rate AND at least one dated source sit clearly below the market price,
+  the No side has a case; if not, there is no edge. Apply the same test to deep favorites (> 80%) for underpricing.
+- An estimate more than 25pp from the market price must name the market's specific error and cite ≥2 independent
+  dated sources, or the edge claim gets capped (see analysis-framework.md, A2 Step 4).
 
 For the full methodology, see [references/analysis-framework.md](references/analysis-framework.md).
 
@@ -132,10 +135,12 @@ For each candidate passing the edge threshold, compute:
 
 Display in per-market analysis. Flag: d<7 → "illustrative only"; d>365 → "long lock-up"; no end_date → "(assumed 90d)".
 
-**Longshot Bias Reminder:**
-Statistical evidence shows that prediction markets with Yes < 20% systematically exhibit No-side edge.
-The final Top 3 recommendations should include at least 1 "buy No" recommendation (if No-side edge genuinely exists).
-Do not ignore these opportunities just because "buying No seems like small profit" — high win rate × appropriate sizing = steady returns.
+**Direction Discipline:**
+Direction follows evidence — there is no quota for either side. Before finalizing, run the direction balance self-check:
+if every recommendation this round is Buy No (or every one is Buy Yes), that pattern is a red flag for mechanically
+applied bias priors rather than event-specific evidence — re-examine each pick's case. Remember the economics of
+buying No: a high win rate is not positive EV; quote the No-side edge net of fees and spread, and state the loss-case
+scenario (see analysis-framework.md "The Economics of Buying No").
 
 ### Step 4.5: Comments Validation
 
